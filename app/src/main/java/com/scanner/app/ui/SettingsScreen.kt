@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -134,11 +136,11 @@ private fun RecordSettings(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .selectable(selected = isSelected, onClick = { onSelect(language) })
+                .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(language) })
                 .padding(start = 4.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioButton(selected = isSelected, onClick = { onSelect(language) })
+            RadioButton(selected = isSelected, onClick = null)   // the whole row selects
             Column(modifier = Modifier.weight(1f)) {
                 Text(language.label, style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -168,7 +170,7 @@ private fun SettingRow(title: String, subtitle: String, checked: Boolean, onChec
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = checked, onClick = { onCheckedChange(!checked) })
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -177,7 +179,7 @@ private fun SettingRow(title: String, subtitle: String, checked: Boolean, onChec
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = null)   // the whole row toggles
     }
 }
 
