@@ -134,7 +134,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         refreshLanguages()
     }
 
-    fun setLiveLanguage(language: LiveLanguage) {
+    fun chooseLiveLanguage(language: LiveLanguage) {
         prefs.edit().putString(KEY_LIVE_LANGUAGE, language.name).apply()
         liveLanguage = language
     }

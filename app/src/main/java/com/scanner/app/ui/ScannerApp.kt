@@ -87,7 +87,7 @@ fun ScannerApp(viewModel: ScanViewModel = viewModel()) {
             onRecord = { record() },
             liveLanguage = viewModel.liveLanguage,
             languageChecks = viewModel.languageChecks,
-            onSelectLanguage = viewModel::setLiveLanguage,
+            onSelectLanguage = viewModel::chooseLiveLanguage,
             onDownloadLanguage = viewModel::downloadLanguage,
             onOpenSettings = viewModel::refreshLanguages
         )
