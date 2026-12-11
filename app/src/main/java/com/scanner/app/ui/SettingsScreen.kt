@@ -39,6 +39,9 @@ import com.scanner.app.calendar.CalendarHealth
 import com.scanner.app.record.Availability
 import com.scanner.app.record.LanguageCheck
 import com.scanner.app.record.LiveLanguage
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun SettingsScreen(
@@ -53,12 +56,13 @@ fun SettingsScreen(
     onDownloadLanguage: (LiveLanguage) -> Unit,
     onClose: () -> Unit
 ) {
+    // One tab per kind of capture, so each shows only its own settings.
+    var tab by rememberSaveable { mutableStateOf(0) }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
             .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
     ) {
         Row(
             modifier = Modifier
@@ -72,6 +76,28 @@ fun SettingsScreen(
             Text(text = "Settings", color = Color.White, fontSize = 20.sp)
         }
 
+        TabRow(selectedTabIndex = tab, containerColor = Color.Black, contentColor = Color.White) {
+            listOf("Scan", "Record").forEachIndexed { i, title ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
+            }
+        }
+
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+            if (tab == 0) ScanSettings(extractDates, onToggleExtractDates, calendar, onConnectCalendar, onSaveCalendarConfig)
+            else LiveTextSection(liveLanguage, languageChecks, onSelectLanguage, onDownloadLanguage)
+        }
+    }
+}
+
+@Composable
+private fun ScanSettings(
+    extractDates: Boolean,
+    onToggleExtractDates: (Boolean) -> Unit,
+    calendar: CalendarUiState,
+    onConnectCalendar: (Boolean) -> Unit,
+    onSaveCalendarConfig: (String, String) -> Unit
+) {
+    Column {
         SettingRow(
             title = "Extract Dates (Beta)",
             subtitle = "Automatically read the document's date on-device after each scan. " +
@@ -94,8 +120,6 @@ fun SettingsScreen(
                 onSave = onSaveCalendarConfig
             )
         }
-
-        LiveTextSection(liveLanguage, languageChecks, onSelectLanguage, onDownloadLanguage)
     }
 }
 
@@ -107,7 +131,7 @@ private fun LiveTextSection(
     onSelect: (LiveLanguage) -> Unit,
     onDownload: (LiveLanguage) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Text(
             text = "Live text language",
             color = Color.White,
