@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -16,12 +18,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,19 +36,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.TextButton
 import com.scanner.app.calendar.CalendarHealth
 import com.scanner.app.record.Availability
 import com.scanner.app.record.LanguageCheck
 import com.scanner.app.record.LiveLanguage
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun SettingsScreen(
@@ -97,29 +97,27 @@ private fun ScanSettings(
     onConnectCalendar: (Boolean) -> Unit,
     onSaveCalendarConfig: (String, String) -> Unit
 ) {
-    Column {
-        SettingRow(
-            title = "Extract Dates (Beta)",
-            subtitle = "Automatically read the document's date on-device after each scan. " +
-                "The first run downloads a small model.",
-            checked = extractDates,
-            onCheckedChange = onToggleExtractDates
-        )
+    SettingRow(
+        title = "Extract Dates (Beta)",
+        subtitle = "Automatically read the document's date on-device after each scan. " +
+            "The first run downloads a small model.",
+        checked = extractDates,
+        onCheckedChange = onToggleExtractDates
+    )
 
-        SettingRow(
-            title = "Connect to calendar (Beta)",
-            subtitle = "Upload a scan to your home calendar on its date. Needs the home " +
-                "server reachable and an API token (generate one in the dashboard).",
-            checked = calendar.enabled,
-            onCheckedChange = onConnectCalendar
-        )
+    SettingRow(
+        title = "Connect to calendar (Beta)",
+        subtitle = "Upload a scan to your home calendar on its date. Needs the home " +
+            "server reachable and an API token (generate one in the dashboard).",
+        checked = calendar.enabled,
+        onCheckedChange = onConnectCalendar
+    )
 
-        if (calendar.enabled) {
-            CalendarConfig(
-                calendar = calendar,
-                onSave = onSaveCalendarConfig
-            )
-        }
+    if (calendar.enabled) {
+        CalendarConfig(
+            calendar = calendar,
+            onSave = onSaveCalendarConfig
+        )
     }
 }
 
