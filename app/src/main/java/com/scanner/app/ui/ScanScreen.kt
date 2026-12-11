@@ -59,11 +59,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.scanner.app.R
 import com.scanner.app.calendar.CalendarHealth
 import com.scanner.app.record.LanguageCheck
 import com.scanner.app.record.LiveLanguage
@@ -279,11 +281,11 @@ private fun EmptyState(onScan: () -> Unit, onRecord: () -> Unit, modifier: Modif
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Icon(
-            imageVector = Icons.Filled.DocumentScanner,
+        // The app's own wink (the launcher icon's face, red record eye and all).
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(96.dp)
+            modifier = Modifier.size(144.dp)
         )
         Text(text = "Capture", style = MaterialTheme.typography.headlineSmall)
         Text(

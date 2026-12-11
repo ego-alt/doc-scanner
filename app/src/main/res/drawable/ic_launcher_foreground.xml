@@ -3,27 +3,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- ";)" — a sideways wink smiley: semicolon (winking eyes) on the left, ")" smile on the right -->
-    <!-- top dot of the semicolon -->
+    <!-- ";)" sideways wink. The open eye is a record light; the comma is one teardrop shape;
+         all of it inside the adaptive icon's 66-unit safe zone. -->
+    <!-- the open eye: the red REC light -->
+    <path
+        android:fillColor="#FF6B5E"
+        android:pathData="M35,38.5 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 z" />
+    <!-- the winking eye: a comma, head and tapering tail -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,40 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 z" />
-    <!-- comma head of the semicolon -->
+        android:pathData="M35,59.5 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,56 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 z" />
-    <!-- comma tail -->
+        android:pathData="M48.9,60.1 C49.3,68 44.8,74.3 36.2,77.5 C40.6,72.9 42.4,69.3 42,66.5 Z" />
+    <!-- the smile -->
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="4"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M40,61 q-1,5 -6,9" />
-    <!-- ")" smile -->
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000"
-        android:pathData="M60,34 q20,20 0,40" />
+        android:pathData="M62,33 q21,21 0,42" />
 </vector>
