@@ -24,7 +24,17 @@ data class Recording(
     fun transcriptDocument(title: String): String = "Recording, $title (${clock(durationMs)})\n\n${transcript()}\n"
 }
 
-/** 0:42, 12:48, 1:02:03 */
+/** How long something lasted, in words: "45 s", "12 min 34 s", "1 h 2 min". */
+fun duration(ms: Long): String {
+    val s = ms / 1000
+    return when {
+        s < 60 -> "$s s"
+        s < 3600 -> "${s / 60} min ${s % 60} s"
+        else -> "${s / 3600} h ${(s % 3600) / 60} min"
+    }
+}
+
+/** A position in a recording, as a clock: 0:42, 12:48, 1:02:03. */
 fun clock(ms: Long): String {
     val s = ms / 1000
     val h = s / 3600

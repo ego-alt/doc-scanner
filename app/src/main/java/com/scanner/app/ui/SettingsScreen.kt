@@ -73,7 +73,13 @@ fun SettingsScreen(
 
         TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
             SettingsTab.entries.forEach { t ->
-                Tab(selected = tab == t.ordinal, onClick = { tab = t.ordinal }, text = { Text(t.title) })
+                Tab(
+                    selected = tab == t.ordinal,
+                    onClick = { tab = t.ordinal },
+                    text = { Text(t.title) },
+                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

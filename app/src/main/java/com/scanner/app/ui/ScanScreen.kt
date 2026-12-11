@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -250,7 +251,7 @@ private fun UpdateBanner(release: Release, state: UpdateState, onUpdate: () -> U
         Text("Update available: ${release.versionName}", style = MaterialTheme.typography.titleMedium)
         if (release.notes.isNotBlank()) {
             Text(
-                release.notes.lines().take(4).joinToString("\n"),
+                readableNotes(release.notes),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -291,12 +292,12 @@ private fun EmptyState(onScan: () -> Unit, onRecord: () -> Unit, modifier: Modif
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium
         )
-        Button(onClick = onScan) {
+        Button(onClick = onScan, modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()) {
             Icon(Icons.Filled.DocumentScanner, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.size(8.dp))
             Text("Scan a document")
         }
-        OutlinedButton(onClick = onRecord) {
+        OutlinedButton(onClick = onRecord, modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()) {
             Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.size(8.dp))
             Text("Record a conversation")
@@ -500,6 +501,11 @@ private fun PagePreview(file: File) {
         }
     }
 }
+
+/** Release notes are commit subjects ("- small/split settings…"): show the first few without the size prefix. */
+internal fun readableNotes(notes: String): String =
+    notes.lines().filter { it.isNotBlank() }.take(4)
+        .joinToString("\n") { it.replace(Regex("^(- )?(tiny|small|medium|large)/"), "$1") }
 
 /** Display "HHmm" as "HH:mm". */
 private fun formatTime(isoTime: String): String =

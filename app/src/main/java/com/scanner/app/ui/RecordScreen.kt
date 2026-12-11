@@ -52,6 +52,7 @@ import com.scanner.app.record.RecState
 import com.scanner.app.record.Recording
 import com.scanner.app.record.RecordingSession
 import com.scanner.app.record.clock
+import com.scanner.app.record.duration
 import com.scanner.app.ui.theme.Amber
 import com.scanner.app.ui.theme.Mono
 import com.scanner.app.ui.theme.Raised
@@ -191,12 +192,13 @@ private fun Waveform(levels: List<Float>, paused: Boolean, modifier: Modifier = 
 @Composable
 private fun LineRow(atMs: Long?, text: String, settled: Boolean) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(verticalAlignment = Alignment.Top) {
-        Text(atMs?.let { clock(it) } ?: "", style = Mono.stamp, color = dim, modifier = Modifier.width(52.dp))
+    Row {
+        Text(atMs?.let { clock(it) } ?: "", style = Mono.stamp, color = dim, modifier = Modifier.width(52.dp).alignByBaseline())
         Text(
             if (settled) text else "$text ▍",
             style = MaterialTheme.typography.bodyLarge,
-            color = if (settled) MaterialTheme.colorScheme.onSurface else dim
+            color = if (settled) MaterialTheme.colorScheme.onSurface else dim,
+            modifier = Modifier.alignByBaseline()
         )
     }
 }
@@ -220,7 +222,7 @@ fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAga
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "${clock(recording.durationMs)} · $count",
+                    "${duration(recording.durationMs)} · $count",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

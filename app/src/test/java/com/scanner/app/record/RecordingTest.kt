@@ -18,6 +18,14 @@ class RecordingTest {
     }
 
     @Test
+    fun durationReadsAsALength() {
+        assertEquals("0 s", duration(0))
+        assertEquals("45 s", duration(45_000))
+        assertEquals("12 min 34 s", duration(754_000))
+        assertEquals("1 h 2 min", duration(3_725_000))
+    }
+
+    @Test
     fun transcriptHasOneTimedLineEach() {
         val recording = Recording(
             audio = File("x.m4a"),
