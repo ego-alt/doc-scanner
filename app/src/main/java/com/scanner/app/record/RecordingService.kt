@@ -25,8 +25,6 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.scanner.app.MainActivity
 import java.io.File
-import kotlin.math.log10
-import kotlin.math.sqrt
 
 /**
  * Records in the foreground (a notification shows it, with Stop), so it carries on with the screen
@@ -148,7 +146,7 @@ class RecordingService : Service() {
                 samples += n / 2
                 val ms = samples * 1000 / RATE
                 RecordingSession.elapsedMs.value = ms
-                RecordingSession.pushLevel(level(buffer, n))
+                RecordingSession.pushLevel(audioLevel(buffer, n))
                 if (ms / 1000 != shownSecond) {
                     shownSecond = ms / 1000
                     main.post { if (running) notify(ms) }
@@ -161,19 +159,6 @@ class RecordingService : Service() {
             record.release()
             runCatching { writer.finish() }
         }
-    }
-
-    /** Loudness of a buffer, 0..1 on a decibel scale (-60 dB is silence), for the waveform. */
-    private fun level(pcm: ByteArray, length: Int): Float {
-        var sum = 0.0
-        val count = length / 2
-        for (i in 0 until count) {
-            val s = ((pcm[2 * i + 1].toInt() shl 8) or (pcm[2 * i].toInt() and 0xff)).toShort().toDouble()
-            sum += s * s
-        }
-        val rms = sqrt(sum / maxOf(count, 1)) / 32768.0
-        val db = 20 * log10(rms + 1e-9)
-        return ((db + 60) / 60).coerceIn(0.0, 1.0).toFloat()
     }
 
     private fun setPaused(value: Boolean) {

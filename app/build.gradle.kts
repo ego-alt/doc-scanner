@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("io.github.takahirom.roborazzi")
 }
 
 // Every commit is a new version: the commit count (CI checks out the full history). A phone only
@@ -61,6 +62,14 @@ android {
         compose = true
     }
 
+    // Screens are drawn on the JVM (Robolectric + Roborazzi): `./gradlew recordRoborazziDebug`
+    // writes them to app/screenshots/, and CI keeps them with each run.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -98,6 +107,14 @@ dependencies {
     // downloads a small language model on first use). No backend.
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:entity-extraction:16.0.0-beta6")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.39.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.39.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -59,7 +61,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -67,6 +68,7 @@ import com.scanner.app.calendar.CalendarHealth
 import com.scanner.app.record.LanguageCheck
 import com.scanner.app.record.LiveLanguage
 import com.scanner.app.update.Release
+import com.scanner.app.ui.theme.Raised
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -159,7 +161,7 @@ fun ScanScreen(
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             val current = result
             if (current == null) {
@@ -198,7 +200,7 @@ fun ScanScreen(
                     .align(Alignment.TopEnd)
                     .padding(4.dp)
             ) {
-                Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Color.White)
+                Icon(Icons.Filled.Settings, contentDescription = "Settings")
             }
         }
 
@@ -213,7 +215,7 @@ fun ScanScreen(
                     ) { /* swallow taps while working */ },
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Color.White)
+                CircularProgressIndicator()
             }
         }
 
@@ -242,15 +244,15 @@ private fun UpdateBanner(release: Release, state: UpdateState, onUpdate: () -> U
             .fillMaxWidth()
             .padding(16.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1E1E1E))
+            .background(Raised)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Update available: ${release.versionName}", color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text("Update available: ${release.versionName}", style = MaterialTheme.typography.titleMedium)
         if (release.notes.isNotBlank()) {
             Text(
-                release.notes.lines().take(4).joinToString("\n"),
-                color = Color.White.copy(alpha = 0.7f),
+                readableNotes(release.notes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -260,7 +262,7 @@ private fun UpdateBanner(release: Release, state: UpdateState, onUpdate: () -> U
         val downloading = state == UpdateState.Downloading
         Button(onClick = onUpdate, enabled = !downloading, modifier = Modifier.fillMaxWidth()) {
             if (downloading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text("Downloading…")
             } else {
@@ -283,19 +285,19 @@ private fun EmptyState(onScan: () -> Unit, onRecord: () -> Unit, modifier: Modif
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(96.dp)
         )
-        Text(text = "Capture", color = Color.White, fontSize = 24.sp)
+        Text(text = "Capture", style = MaterialTheme.typography.headlineSmall)
         Text(
             text = "Scan a document or record a conversation, then share it or send it home.",
-            color = Color.White.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium
         )
-        Button(onClick = onScan) {
+        Button(onClick = onScan, modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()) {
             Icon(Icons.Filled.DocumentScanner, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.size(8.dp))
             Text("Scan a document")
         }
-        OutlinedButton(onClick = onRecord) {
+        OutlinedButton(onClick = onRecord, modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()) {
             Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.size(8.dp))
             Text("Record a conversation")
@@ -332,12 +334,11 @@ private fun ResultContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose, enabled = !busy) {
-                Icon(Icons.Filled.Close, contentDescription = "Discard scan", tint = Color.White)
+                Icon(Icons.Filled.Close, contentDescription = "Discard scan")
             }
             Text(
                 text = if (singlePage) "1 page" else "${result.pageCount} pages",
-                color = Color.White,
-                fontSize = 18.sp,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -418,18 +419,14 @@ private fun DateSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                color = Color.White,
-                strokeWidth = 2.dp
-            )
-            Text("Reading date…", color = Color.White)
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            Text("Reading date…", style = MaterialTheme.typography.bodyMedium)
         }
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (note != null) {
-            Text(text = note, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+            Text(text = note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onEditDate, enabled = enabled, modifier = Modifier.weight(1f)) {
@@ -451,23 +448,19 @@ private fun UploadSection(uploadState: UploadState, onUpload: () -> Unit) {
     when (uploadState) {
         UploadState.Uploading -> {
             Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    color = Color.White,
-                    strokeWidth = 2.dp
-                )
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text("Uploading…")
             }
         }
         UploadState.Done -> {
-            Text("Uploaded to calendar ✓", color = Color(0xFF00E0B0), fontSize = 14.sp)
+            Text("Uploaded to calendar ✓", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             OutlinedButton(onClick = onUpload, modifier = Modifier.fillMaxWidth()) {
                 Text("Upload again")
             }
         }
         is UploadState.Error -> {
-            Text(uploadState.message, color = Color(0xFFFF8A80), fontSize = 13.sp)
+            Text(uploadState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             Button(onClick = onUpload, modifier = Modifier.fillMaxWidth()) {
                 Text("Upload to calendar")
             }
@@ -490,7 +483,7 @@ private fun PagePreview(file: File) {
             .fillMaxWidth()
             .height(360.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF1B1B1B)),
+            .background(Raised),
         contentAlignment = Alignment.Center
     ) {
         val bmp = bitmap
@@ -504,10 +497,15 @@ private fun PagePreview(file: File) {
                     .padding(8.dp)
             )
         } else {
-            CircularProgressIndicator(color = Color.White)
+            CircularProgressIndicator()
         }
     }
 }
+
+/** Release notes are commit subjects ("- small/split settings…"): show the first few without the size prefix. */
+internal fun readableNotes(notes: String): String =
+    notes.lines().filter { it.isNotBlank() }.take(4)
+        .joinToString("\n") { it.replace(Regex("^(- )?(tiny|small|medium|large)/"), "$1") }
 
 /** Display "HHmm" as "HH:mm". */
 private fun formatTime(isoTime: String): String =

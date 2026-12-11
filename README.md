@@ -42,8 +42,9 @@ live text.
   phone can actually do (on the phone, downloadable, online only, or not at all), asked of its
   recognisers rather than assumed. Speaker separation isn't done on the phone; it arrives with the
   home stack's transcription (planned, on a Mac mini).
-- **After stopping**: the transcript with times, then share the audio, share or copy the
-  transcript, or record again. Only the latest recording is kept, in the app's cache.
+- **After stopping**: a hand-off, not a viewer: how long it ran and how much was transcribed,
+  then share the audio, share or copy the transcript (with times), record again, or Done (which
+  lets it go). Capture keeps only the latest recording, in its cache, until the next one.
 
 ## Tech stack
 
