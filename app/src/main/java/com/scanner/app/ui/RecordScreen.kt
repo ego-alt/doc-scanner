@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -213,37 +214,36 @@ fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAga
     val title = SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault()).format(started)
     val count = if (recording.lines.size == 1) "1 line" else "${recording.lines.size} lines"
 
-    Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Discard recording") }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "${duration(recording.durationMs)} · $count",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+    val transcribed = when {
+        recording.lines.isNotEmpty() -> "$count transcribed"
+        recording.engine == null -> "no live text"
+        else -> "nothing transcribed"
+    }
 
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    // A hand-off, not a place to read it: what was made, and where to send it.
+    Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+        IconButton(onClick = onClose, modifier = Modifier.padding(4.dp)) {
+            Icon(Icons.Filled.Close, contentDescription = "Discard recording")
+        }
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
         ) {
-            if (recording.lines.isEmpty()) {
-                item {
-                    Text(
-                        if (recording.engine == null) "No live text for this recording. The audio is here to share."
-                        else "Nothing was transcribed. The audio is here to share.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            items(recording.lines) { line -> LineRow(line.atMs, line.text, settled = true) }
+            Text("Recorded", style = MaterialTheme.typography.headlineSmall)
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${duration(recording.durationMs)} · $transcribed",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "Send it where it belongs. Capture keeps it only until the next recording.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,7 +270,10 @@ fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAga
                     ) { Text("Copy text") }
                 }
             }
-            OutlinedButton(onClick = onRecordAgain, modifier = Modifier.fillMaxWidth()) { Text("Record again") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onRecordAgain, modifier = Modifier.weight(1f)) { Text("Record again") }
+                TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("Done") }
+            }
         }
     }
 }
