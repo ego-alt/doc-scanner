@@ -211,7 +211,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         if (enabled == calendarEnabled) return
         prefs.edit().putBoolean(KEY_CAL_ENABLED, enabled).apply()
         calendarEnabled = enabled
-        if (enabled) refreshCalendarHealth() else calendarHealth = null
+        if (enabled) refreshCalendarHealth()
     }
 
     fun saveCalendarConfig(baseUrl: String, token: String) {
@@ -221,8 +221,14 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             .putString(KEY_CAL_URL, calendarBaseUrl)
             .putString(KEY_CAL_TOKEN, calendarToken)
             .apply()
-        if (calendarEnabled) refreshCalendarHealth()
+        refreshCalendarHealth()
         checkForUpdate()
+    }
+
+    /** Settings opened: look again at what it shows (the server, and the languages). */
+    fun refreshSettings() {
+        refreshCalendarHealth()
+        refreshLanguages()
     }
 
     /** Ask the home stack for a newer build (with the server and token from Settings). */
@@ -248,9 +254,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Probe whether the calendar is reachable, so the UI can offer (or hide) upload. */
+    /** Probe whether the home server is reachable: Settings shows it, and upload is offered only then. */
     fun refreshCalendarHealth() {
-        if (!calendarEnabled || calendarBaseUrl.isBlank()) {
+        if (calendarBaseUrl.isBlank()) {
             calendarHealth = null
             return
         }
