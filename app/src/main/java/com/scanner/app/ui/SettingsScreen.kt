@@ -1,5 +1,7 @@
 package com.scanner.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,7 +64,9 @@ fun SettingsScreen(
     initialTab: SettingsTab = SettingsTab.Scan
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
-    Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+    BackHandler(onBack = onClose)
+    // Opaque: Settings is drawn over the home screen, not instead of it.
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

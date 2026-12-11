@@ -72,13 +72,13 @@ class ScreenshotsTest {
     }
 
     @Composable
-    private fun Home(update: Release? = null) = ScanScreen(
+    private fun Home(update: Release? = null, settingsOpen: Boolean = false) = ScanScreen(
         result = null, extracting = false, extractDatesEnabled = false, isoDate = "2026-12-11", isoTime = "0930",
         dateNote = null, calendar = calendar, onResult = {}, onSetExtractDates = {}, onCorrectDate = {},
         onCorrectTime = {}, onConnectCalendar = {}, onSaveCalendarConfig = { _, _ -> }, onUpload = {}, onClear = {},
         update = update, updateState = UpdateState.Idle, onUpdate = {}, onRecord = {},
         liveLanguage = LiveLanguage.English, languageChecks = checks, onSelectLanguage = {}, onDownloadLanguage = {},
-        onOpenSettings = {}
+        onOpenSettings = {}, settingsOpen = settingsOpen
     )
 
     @Composable
@@ -106,6 +106,9 @@ class ScreenshotsTest {
     }
 
     @Test fun settingsScan() = shot("3-settings-scan") { Settings(SettingsTab.Scan) }
+
+    /** Settings as the app shows it: over the home screen, which mustn't show through. */
+    @Test fun settingsOverHome() = shot("3b-settings-over-home") { Home(settingsOpen = true) }
 
     @Test fun settingsRecord() = shot("4-settings-record") { Settings(SettingsTab.Record) }
 

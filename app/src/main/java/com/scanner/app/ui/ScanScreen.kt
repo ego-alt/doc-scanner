@@ -104,12 +104,13 @@ fun ScanScreen(
     languageChecks: Map<LiveLanguage, LanguageCheck>,
     onSelectLanguage: (LiveLanguage) -> Unit,
     onDownloadLanguage: (LiveLanguage) -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    settingsOpen: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(settingsOpen) }
 
     val scannerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
