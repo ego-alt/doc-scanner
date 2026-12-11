@@ -1,6 +1,7 @@
 package com.scanner.app.ui
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Stop
@@ -221,10 +221,8 @@ fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAga
     }
 
     // A hand-off, not a place to read it: what was made, and where to send it.
+    BackHandler(onBack = onClose)          // back, like Done, lets it go
     Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-        IconButton(onClick = onClose, modifier = Modifier.padding(4.dp)) {
-            Icon(Icons.Filled.Close, contentDescription = "Discard recording")
-        }
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
