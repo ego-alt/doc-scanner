@@ -47,6 +47,7 @@ fun ScannerApp(viewModel: ScanViewModel = viewModel()) {
     val done = finished
     when {
         recState != RecState.Idle -> RecordScreen(
+            ui = collectRecordingUi(),
             onPause = { RecordingService.send(context, RecordingService.ACTION_PAUSE) },
             onResume = { RecordingService.send(context, RecordingService.ACTION_RESUME) },
             onStop = { RecordingService.send(context, RecordingService.ACTION_STOP) }
@@ -89,7 +90,7 @@ fun ScannerApp(viewModel: ScanViewModel = viewModel()) {
             languageChecks = viewModel.languageChecks,
             onSelectLanguage = viewModel::chooseLiveLanguage,
             onDownloadLanguage = viewModel::downloadLanguage,
-            onOpenSettings = viewModel::refreshLanguages
+            onOpenSettings = viewModel::refreshSettings
         )
     }
 }

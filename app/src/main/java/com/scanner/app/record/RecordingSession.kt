@@ -17,7 +17,11 @@ data class Recording(
     val lines: List<Line>,
     val engine: String?
 ) {
+    /** The lines with their times, one per line: "[0:12] Hello." */
     fun transcript(): String = lines.joinToString("\n") { "[${clock(it.atMs)}] ${it.text}" }
+
+    /** The transcript as a file to share: a heading (the recording's [title] and length), then the lines. */
+    fun transcriptDocument(title: String): String = "Recording, $title (${clock(durationMs)})\n\n${transcript()}\n"
 }
 
 /** 0:42, 12:48, 1:02:03 */

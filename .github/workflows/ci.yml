@@ -42,6 +42,18 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
 
+      # Unit tests, and every screen drawn on the JVM (Robolectric + Roborazzi), kept with the run.
+      - name: Test and draw the screens
+        run: ./gradlew --no-daemon recordRoborazziDebug
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/screenshots/
+          if-no-files-found: ignore
+
       - name: Release
         if: github.event_name == 'push' && steps.key.outputs.signed == 'true'
         env:
