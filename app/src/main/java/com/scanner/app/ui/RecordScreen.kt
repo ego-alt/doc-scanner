@@ -1,0 +1,282 @@
+package com.scanner.app.ui
+
+import android.widget.Toast
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.scanner.app.record.Line
+import com.scanner.app.record.RecState
+import com.scanner.app.record.Recording
+import com.scanner.app.record.RecordingSession
+import com.scanner.app.record.clock
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val RecRed = Color(0xFFE5453A)
+private val Wave = Color(0xFF3CCFAC)
+private val Muted = Color.White.copy(alpha = 0.55f)
+private val Well = Color(0xFF161616)
+
+/** Recording: REC and the time, a waveform of the voice, and the live text under it. */
+@Composable
+fun RecordScreen(onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
+    val state by RecordingSession.state.collectAsState()
+    val elapsed by RecordingSession.elapsedMs.collectAsState()
+    val levels by RecordingSession.levels.collectAsState()
+    val lines by RecordingSession.lines.collectAsState()
+    val partial by RecordingSession.partial.collectAsState()
+    val note by RecordingSession.note.collectAsState()
+    val engine by RecordingSession.engine.collectAsState()
+    val paused = state == RecState.Paused
+    val list = rememberLazyListState()
+    val rows = lines.size + if (partial.isNotEmpty()) 1 else 0
+    LaunchedEffect(rows, partial.length / 40) {
+        if (rows > 0) list.animateScrollToItem(rows - 1)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .systemBarsPadding()
+            .padding(horizontal = 16.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(if (paused) Muted else RecRed))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (paused) "PAUSED" else "REC",
+                    color = if (paused) Muted else RecRed,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 2.sp
+                )
+            }
+            Text(clock(elapsed), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 24.sp)
+            Text(
+                engine?.let { "live text $it" } ?: "",
+                color = Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.weight(1f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End
+            )
+        }
+
+        Waveform(levels, paused, Modifier.padding(top = 16.dp))
+
+        note?.let {
+            Text(it, color = Color(0xFFFFC266), fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+        }
+
+        LazyColumn(
+            state = list,
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (rows == 0) {
+                item {
+                    Text(
+                        if (engine != null) "Listening… words appear here as they're heard." else "Recording.",
+                        color = Muted,
+                        fontSize = 15.sp
+                    )
+                }
+            }
+            items(lines) { LineRow(it.atMs, it.text, settled = true) }
+            if (partial.isNotEmpty()) item { LineRow(null, partial, settled = false) }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = if (paused) onResume else onPause,
+                modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF2A2A2A))
+            ) {
+                Icon(
+                    if (paused) Icons.Filled.Mic else Icons.Filled.Pause,
+                    contentDescription = if (paused) "Resume recording" else "Pause recording",
+                    tint = Color.White
+                )
+            }
+            IconButton(
+                onClick = onStop,
+                modifier = Modifier.size(76.dp).clip(CircleShape).background(RecRed)
+            ) {
+                Icon(Icons.Filled.Stop, contentDescription = "Stop recording", tint = Color.White, modifier = Modifier.size(36.dp))
+            }
+            Spacer(Modifier.size(56.dp))       // keeps Stop centred
+        }
+    }
+}
+
+/** The voice as bars, newest on the right, scrolling left as it records. */
+@Composable
+private fun Waveform(levels: List<Float>, paused: Boolean, modifier: Modifier = Modifier) {
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Well)
+    ) {
+        val bar = 3.dp.toPx()
+        val step = bar + 2.dp.toPx()
+        val fits = ((size.width - 12.dp.toPx()) / step).toInt()
+        val recent = levels.takeLast(fits)
+        val left = size.width - 6.dp.toPx() - recent.size * step
+        recent.forEachIndexed { i, v ->
+            val h = maxOf(2.dp.toPx(), v * size.height * 0.85f)
+            val fade = 0.35f + 0.65f * (i + 1) / recent.size
+            drawRoundRect(
+                color = (if (paused) Muted else Wave).copy(alpha = fade),
+                topLeft = Offset(left + i * step, (size.height - h) / 2),
+                size = Size(bar, h),
+                cornerRadius = CornerRadius(bar / 2)
+            )
+        }
+    }
+}
+
+/** A line of text, with when it began; the line still being heard is grey. */
+@Composable
+private fun LineRow(atMs: Long?, text: String, settled: Boolean) {
+    Row(verticalAlignment = Alignment.Top) {
+        Text(
+            atMs?.let { clock(it) } ?: "",
+            color = Muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+            modifier = Modifier.width(52.dp).padding(top = 4.dp)
+        )
+        Text(
+            if (settled) text else "$text ▍",
+            color = if (settled) Color.White else Muted,
+            fontSize = 17.sp,
+            lineHeight = 24.sp
+        )
+    }
+}
+
+/** A finished recording: its transcript, and ways to send it on. Nothing is kept past the next one. */
+@Composable
+fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAgain: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val started = Date(recording.startedAt)
+    val stamp = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(started)
+    val title = SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault()).format(started)
+    val heading = "Recording, $title (${clock(recording.durationMs)})"
+
+    Column(modifier = Modifier.fillMaxSize().background(Color.Black).systemBarsPadding()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Filled.Close, contentDescription = "Discard recording", tint = Color.White)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontSize = 18.sp)
+                Text(
+                    "${clock(recording.durationMs)} · " + if (recording.lines.size == 1) "1 line" else "${recording.lines.size} lines",
+                    color = Muted,
+                    fontSize = 13.sp
+                )
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (recording.lines.isEmpty()) {
+                item {
+                    Text(
+                        if (recording.engine == null) "No live text for this recording. The audio is here to share."
+                        else "Nothing was transcribed. The audio is here to share.",
+                        color = Muted,
+                        fontSize = 15.sp
+                    )
+                }
+            }
+            items(recording.lines) { line: Line -> LineRow(line.atMs, line.text, settled = true) }
+        }
+
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { ImageSaver.shareFile(context, recording.audio, "audio/mp4", "$stamp.m4a") },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Share audio") }
+            if (recording.lines.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            val file = File(context.cacheDir, "record/transcript.txt")
+                            file.writeText("$heading\n\n${recording.transcript()}\n")
+                            ImageSaver.shareFile(context, file, "text/plain", "$stamp.txt")
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Share transcript") }
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(recording.transcript()))
+                            Toast.makeText(context, "Transcript copied", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Copy text") }
+                }
+            }
+            OutlinedButton(onClick = onRecordAgain, modifier = Modifier.fillMaxWidth()) { Text("Record again") }
+        }
+    }
+}
