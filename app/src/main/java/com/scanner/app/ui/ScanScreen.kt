@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -63,6 +64,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.scanner.app.calendar.CalendarHealth
+import com.scanner.app.record.LanguageCheck
+import com.scanner.app.record.LiveLanguage
 import com.scanner.app.update.Release
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -91,7 +94,13 @@ fun ScanScreen(
     onClear: () -> Unit,
     update: Release?,
     updateState: UpdateState,
-    onUpdate: () -> Unit
+    onUpdate: () -> Unit,
+    onRecord: () -> Unit,
+    liveLanguage: LiveLanguage,
+    languageChecks: Map<LiveLanguage, LanguageCheck>,
+    onSelectLanguage: (LiveLanguage) -> Unit,
+    onDownloadLanguage: (LiveLanguage) -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -154,7 +163,7 @@ fun ScanScreen(
         Box(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             val current = result
             if (current == null) {
-                EmptyState(onScan = { startScan() }, modifier = Modifier.align(Alignment.Center))
+                EmptyState(onScan = { startScan() }, onRecord = onRecord, modifier = Modifier.align(Alignment.Center))
                 if (update != null) {
                     UpdateBanner(update, updateState, onUpdate, Modifier.align(Alignment.BottomCenter))
                 }
@@ -184,7 +193,7 @@ fun ScanScreen(
             }
 
             IconButton(
-                onClick = { showSettings = true },
+                onClick = { showSettings = true; onOpenSettings() },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(4.dp)
@@ -215,6 +224,10 @@ fun ScanScreen(
                 calendar = calendar,
                 onConnectCalendar = onConnectCalendar,
                 onSaveCalendarConfig = onSaveCalendarConfig,
+                liveLanguage = liveLanguage,
+                languageChecks = languageChecks,
+                onSelectLanguage = onSelectLanguage,
+                onDownloadLanguage = onDownloadLanguage,
                 onClose = { showSettings = false }
             )
         }
@@ -258,7 +271,7 @@ private fun UpdateBanner(release: Release, state: UpdateState, onUpdate: () -> U
 }
 
 @Composable
-private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyState(onScan: () -> Unit, onRecord: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -270,9 +283,9 @@ private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(96.dp)
         )
-        Text(text = "Document Scanner", color = Color.White, fontSize = 24.sp)
+        Text(text = "Capture", color = Color.White, fontSize = 24.sp)
         Text(
-            text = "Scan a document, then share it as an image or PDF.",
+            text = "Scan a document or record a conversation, then share it or send it home.",
             color = Color.White.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium
@@ -281,6 +294,11 @@ private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
             Icon(Icons.Filled.DocumentScanner, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.size(8.dp))
             Text("Scan a document")
+        }
+        OutlinedButton(onClick = onRecord) {
+            Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.size(8.dp))
+            Text("Record a conversation")
         }
     }
 }

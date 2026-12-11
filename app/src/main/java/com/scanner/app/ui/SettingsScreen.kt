@@ -32,7 +32,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
 import com.scanner.app.calendar.CalendarHealth
+import com.scanner.app.record.Availability
+import com.scanner.app.record.LanguageCheck
+import com.scanner.app.record.LiveLanguage
 
 @Composable
 fun SettingsScreen(
@@ -41,6 +47,10 @@ fun SettingsScreen(
     calendar: CalendarUiState,
     onConnectCalendar: (Boolean) -> Unit,
     onSaveCalendarConfig: (String, String) -> Unit,
+    liveLanguage: LiveLanguage,
+    languageChecks: Map<LiveLanguage, LanguageCheck>,
+    onSelectLanguage: (LiveLanguage) -> Unit,
+    onDownloadLanguage: (LiveLanguage) -> Unit,
     onClose: () -> Unit
 ) {
     Column(
@@ -83,6 +93,55 @@ fun SettingsScreen(
                 calendar = calendar,
                 onSave = onSaveCalendarConfig
             )
+        }
+
+        LiveTextSection(liveLanguage, languageChecks, onSelectLanguage, onDownloadLanguage)
+    }
+}
+
+/** Which language recordings are transcribed in, and whether this phone can do it offline. */
+@Composable
+private fun LiveTextSection(
+    selected: LiveLanguage,
+    checks: Map<LiveLanguage, LanguageCheck>,
+    onSelect: (LiveLanguage) -> Unit,
+    onDownload: (LiveLanguage) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
+        Text(
+            text = "Live text language",
+            color = Color.White,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Text(
+            text = "Recordings are transcribed as they're made, by this phone's speech recogniser.",
+            color = Color.White.copy(alpha = 0.7f),
+            fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        LiveLanguage.entries.forEach { language ->
+            val check = checks[language]
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = language == selected, onClick = { onSelect(language) })
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(selected = language == selected, onClick = { onSelect(language) })
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = language.label, color = Color.White, fontSize = 15.sp)
+                    Text(
+                        text = check?.availability?.text ?: "Checking…",
+                        color = if (check?.availability == Availability.OnPhone) Color(0xFF00E0B0) else Color.White.copy(alpha = 0.6f),
+                        fontSize = 12.sp
+                    )
+                }
+                if (check?.availability == Availability.CanDownload) {
+                    TextButton(onClick = { onDownload(language) }) { Text("Download") }
+                }
+            }
         }
     }
 }
