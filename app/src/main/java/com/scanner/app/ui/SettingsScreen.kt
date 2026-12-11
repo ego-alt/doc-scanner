@@ -137,8 +137,9 @@ private fun RecordSettings(
             modifier = Modifier
                 .fillMaxWidth()
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(language) })
-                .padding(start = 4.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             RadioButton(selected = isSelected, onClick = null)   // the whole row selects
             Column(modifier = Modifier.weight(1f)) {

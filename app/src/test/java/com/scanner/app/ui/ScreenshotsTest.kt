@@ -1,6 +1,20 @@
 package com.scanner.app.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.scanner.app.R
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.scanner.app.calendar.CalendarHealth
@@ -73,6 +87,17 @@ class ScreenshotsTest {
         onSaveCalendarConfig = { _, _ -> }, liveLanguage = LiveLanguage.English, languageChecks = checks,
         onSelectLanguage = {}, onDownloadLanguage = {}, onClose = {}, initialTab = tab
     )
+
+    /** The launcher icon as phones mask it (circle, rounded square), large and at home-screen size. */
+    @Test fun icon() = shot("0-icon") {
+        Row(Modifier.padding(24.dp)) {
+            listOf(CircleShape to 160, RoundedCornerShape(36.dp) to 160, CircleShape to 56, RoundedCornerShape(14.dp) to 56).forEach { (shape, size) ->
+                Box(Modifier.padding(8.dp).size(size.dp).clip(shape).background(colorResource(R.color.ic_launcher_background))) {
+                    Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(size.dp))
+                }
+            }
+        }
+    }
 
     @Test fun home() = shot("1-home") { Home() }
 

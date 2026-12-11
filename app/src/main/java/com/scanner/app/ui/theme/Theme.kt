@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 
 private val CaptureColors = darkColorScheme(
-    primary = Mint,
-    onPrimary = OnMint,
+    primary = Teal,
+    onPrimary = OnTeal,
     secondary = Amber,
     background = Ink,
     onBackground = Paper,
