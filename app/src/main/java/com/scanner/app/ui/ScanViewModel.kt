@@ -12,10 +12,14 @@ import com.scanner.app.calendar.CalendarHealth
 import com.scanner.app.calendar.UploadResult
 import com.scanner.app.ocr.OcrResult
 import com.scanner.app.ocr.OnDeviceOcrService
+import com.scanner.app.record.LanguageCheck
+import com.scanner.app.record.LanguageSupport
+import com.scanner.app.record.LiveLanguage
 import com.scanner.app.update.Release
 import com.scanner.app.update.UpdateClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -29,6 +33,7 @@ private const val KEY_EXTRACT_DATES = "extract_dates"
 private const val KEY_CAL_ENABLED = "calendar_enabled"
 private const val KEY_CAL_URL = "calendar_base_url"
 private const val KEY_CAL_TOKEN = "calendar_token"
+private const val KEY_LIVE_LANGUAGE = "live_language"
 private const val DEFAULT_CAL_URL = ""
 
 /** Progress of an upload to the calendar. */
@@ -115,8 +120,38 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     var updateState by mutableStateOf<UpdateState>(UpdateState.Idle)
         private set
 
+    /** The language live text listens for, and what this phone can do for each (asked, not assumed). */
+    var liveLanguage by mutableStateOf(LiveLanguage.named(prefs.getString(KEY_LIVE_LANGUAGE, null)))
+        private set
+    var languageChecks by mutableStateOf<Map<LiveLanguage, LanguageCheck>>(emptyMap())
+        private set
+
+    /** The tag to ask the recogniser for: the one it says it has, else the usual one. */
+    val liveLanguageTag: String get() = languageChecks[liveLanguage]?.tag ?: liveLanguage.tags.first()
+
     init {
         checkForUpdate()
+        refreshLanguages()
+    }
+
+    fun chooseLiveLanguage(language: LiveLanguage) {
+        prefs.edit().putString(KEY_LIVE_LANGUAGE, language.name).apply()
+        liveLanguage = language
+    }
+
+    fun refreshLanguages() {
+        LanguageSupport.check(getApplication()) { languageChecks = it }
+    }
+
+    /** Fetch a language for offline live text, then look again once it's had a moment. */
+    fun downloadLanguage(language: LiveLanguage) {
+        LanguageSupport.download(getApplication(), languageChecks[language]?.tag ?: language.tags.first())
+        viewModelScope.launch {
+            delay(4_000)
+            refreshLanguages()
+            delay(30_000)
+            refreshLanguages()
+        }
     }
 
     // User corrections take precedence over what was extracted (or the scan-time fallback).

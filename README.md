@@ -1,8 +1,12 @@
-# Document Scanner
+# Capture
 
-An Android document scanner. Point the camera at a document and ML Kit
-captures it, detects the edges, and flattens it into a clean page — then share
-it as an image or a PDF.
+The phone's way in to the home stack: it captures things from the real world and hands them on,
+keeping nothing past the latest one. Today that's **documents** (scanned, flattened, shared or filed
+in the calendar) and **conversations** (recorded with live text, shared as audio and a transcript).
+The stack's apps own what's captured; see the dashboard's `docs/capture.md`.
+
+(The repository and package keep their old name, `doc-scanner` / `com.scanner.app`, so updates
+keep installing over the existing app.)
 
 ## How it works
 
@@ -21,6 +25,25 @@ Flow: **Home → ML Kit scan → Result (share as image / PDF, or scan again)**
 
 Each scan is one ML Kit session, and the app keeps only the latest scan — to
 change a page, scan again.
+
+## Recording (Beta)
+
+**Record a conversation** on the home screen records until you stop it, with the screen off or
+another app in front (a foreground service with a "Recording" notification and a Stop button). One
+microphone stream (16 kHz mono) goes three ways: an AAC `.m4a` file, a waveform of the voice, and
+live text.
+
+- **Live text** comes from the phone's own speech recogniser (Android 13+), fed the recorded audio
+  through a pipe (`EXTRA_AUDIO_SOURCE`), so it never competes for the microphone. The recogniser on
+  the phone is preferred, so it works with no connection; if it lacks the language, the online one
+  is used, and the screen says so. When a recogniser ends a session (silence, time limits), a new
+  one starts. If live text fails, recording carries on regardless.
+- **Languages**: English, Cantonese, Mandarin, chosen in Settings, which shows for each what this
+  phone can actually do (on the phone, downloadable, online only, or not at all), asked of its
+  recognisers rather than assumed. Speaker separation isn't done on the phone; it arrives with the
+  home stack's transcription (planned, on a Mac mini).
+- **After stopping**: the transcript with times, then share the audio, share or copy the
+  transcript, or record again. Only the latest recording is kept, in the app's cache.
 
 ## Tech stack
 
@@ -50,10 +73,11 @@ change a page, scan again.
 com.scanner.app
 ├── MainActivity.kt           # Compose entry point
 ├── ui/
-│   ├── ScannerApp.kt         # Top-level: Home <-> Result
+│   ├── ScannerApp.kt         # Top-level: Home, scan result, recording, recording result
+│   ├── RecordScreen.kt       # Recording (REC, waveform, live text) and the finished recording
 │   ├── ScanViewModel.kt      # Latest scan result, date-extraction state, and settings
 │   ├── ScanScreen.kt         # Home + Result (preview, share, upload) + Settings entry
-│   ├── SettingsScreen.kt     # Settings: Extract Dates + Connect to calendar toggles
+│   ├── SettingsScreen.kt     # Settings: Extract Dates, Connect to calendar, live text language
 │   ├── PageImporter.kt       # Copies ML Kit's JPEG/PDF output into shareable cache; preview decode
 │   ├── ImageSaver.kt         # Shares a file (image or PDF) via FileProvider
 │   └── theme/                # Compose theme
@@ -63,6 +87,12 @@ com.scanner.app
 │   └── RemoteOcrService.kt   # Stub for a future server backend (richer fields)
 ├── calendar/
 │   └── CalendarClient.kt     # Health probe + multipart upload to the home calendar
+├── record/
+│   ├── RecordingService.kt   # Foreground recording: microphone → file, waveform, live text
+│   ├── RecordingSession.kt   # What's being recorded (state the service writes and screens read)
+│   ├── AacWriter.kt          # PCM → AAC .m4a (MediaCodec + MediaMuxer)
+│   ├── LiveTranscriber.kt    # The phone's speech recogniser, fed through a pipe, restarted as needed
+│   └── LanguageSupport.kt    # Which languages this phone can transcribe, offline or online
 ├── update/
 │   └── UpdateClient.kt       # Asks the home stack for a newer build, downloads it, opens the installer
 └── HomeServer.kt             # URLs on the home stack, from the server address in Settings
