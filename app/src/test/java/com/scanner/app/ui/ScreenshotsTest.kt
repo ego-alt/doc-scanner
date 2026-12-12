@@ -141,4 +141,11 @@ class ScreenshotsTest {
             onClose = {}, onRecordAgain = {}
         )
     }
+
+    @Test fun recordingFinishedWithoutText() = shot("10-recording-result-no-text") {
+        RecordingResultScreen(
+            Recording(File("recording.m4a"), startedAt = 1_765_440_000_000, durationMs = 45_000, lines = emptyList(), engine = null),
+            onClose = {}, onRecordAgain = {}
+        )
+    }
 }
