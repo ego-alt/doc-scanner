@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Stop
@@ -31,7 +33,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -204,44 +205,49 @@ private fun LineRow(atMs: Long?, text: String, settled: Boolean) {
     }
 }
 
-/** A finished recording: its transcript, and ways to send it on. Nothing is kept past the next one. */
+/**
+ * A finished recording, laid out as a finished scan is: what was made to look over (here the
+ * transcript, line by line), then the ways to send it on. Nothing is kept past the next one.
+ */
 @Composable
 fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAgain: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val started = Date(recording.startedAt)
     val stamp = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(started)
     val title = SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault()).format(started)
-    val count = if (recording.lines.size == 1) "1 line" else "${recording.lines.size} lines"
 
-    val transcribed = when {
-        recording.lines.isNotEmpty() -> "$count transcribed"
-        recording.engine == null -> "no live text"
-        else -> "nothing transcribed"
-    }
-
-    // A hand-off, not a place to read it: what was made, and where to send it.
-    BackHandler(onBack = onClose)          // back, like Done, lets it go
+    BackHandler(onBack = onClose)          // back, like the cross, lets it go
     Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-        Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+        Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Discard recording") }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Text(duration(recording.durationMs), style = MaterialTheme.typography.bodySmall, color = dim)
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Raised),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Recorded", style = MaterialTheme.typography.headlineSmall)
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${duration(recording.durationMs)} · $transcribed",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "Send it where it belongs. Capture keeps it only until the next recording.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+            if (recording.lines.isEmpty()) {
+                item {
+                    Text(
+                        if (recording.engine == null) "No live text on this recording. The audio is all there." else "Nothing was heard clearly enough to write down.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = dim
+                    )
+                }
+            }
+            items(recording.lines) { LineRow(it.atMs, it.text, settled = true) }
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -268,10 +274,7 @@ fun RecordingResultScreen(recording: Recording, onClose: () -> Unit, onRecordAga
                     ) { Text("Copy text") }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRecordAgain, modifier = Modifier.weight(1f)) { Text("Record again") }
-                TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("Done") }
-            }
+            OutlinedButton(onClick = onRecordAgain, modifier = Modifier.fillMaxWidth()) { Text("Record again") }
         }
     }
 }
