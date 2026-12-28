@@ -2,6 +2,6 @@
 title = "Capture"
 kind = "android"
 package = "com.scanner.app"
-description = "Scan documents and record conversations, then share or file them"
+description = "Document scanner and voice recorder"
 icon = "icon.svg"
 accent = "#2ba88c"
